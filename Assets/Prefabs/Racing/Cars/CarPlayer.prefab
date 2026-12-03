@@ -1,0 +1,84 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &3389674964061193544
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 3705184341933785412, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_Name
+      value: CarPlayer Variant
+      objectReference: {fileID: 0}
+    - target: {fileID: 3705184341933785412, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_TagString
+      value: Player
+      objectReference: {fileID: 0}
+    - target: {fileID: 8073502073206804498, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8073502073206804498, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8073502073206804498, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8073502073206804498, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 8073502073206804498, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8073502073206804498, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8073502073206804498, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8073502073206804498, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8073502073206804498, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8073502073206804498, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 3705184341933785412, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 8298225417731576997}
+  m_SourcePrefab: {fileID: 100100000, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+--- !u!1 &2045195997929964556 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 3705184341933785412, guid: 534fb132d67734682a7da949ce0e1b8a, type: 3}
+  m_PrefabInstance: {fileID: 3389674964061193544}
+  m_PrefabAsset: {fileID: 0}
+--- !u!114 &8298225417731576997
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2045195997929964556}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 0d61c753f48da47e5897b2c891462baa, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::PlayerCar
+  cameraPrefab: {fileID: 5275603820808754874, guid: b6f9f4a4236754df4934fc8b95a6ced7, type: 3}

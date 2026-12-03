@@ -1,0 +1,42 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &1
+MonoBehaviour:
+  m_ObjectHideFlags: 53
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 3dad988a07346417b835ad844d2faed7, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp-Editor::LevelWindowSettings
+  gameSettings: {fileID: 11400000, guid: 5d4e068ab5055456ab4a11540700be2d, type: 2}
+  levels:
+  - {fileID: 102900000, guid: c36599d6a4d78455782730b40d9c22da, type: 3}
+  - {fileID: 102900000, guid: 1d75204c92ff9412bacf84ec5fab1a83, type: 3}
+  - {fileID: 102900000, guid: 35aa989921da041f0a763691d1d3c2e2, type: 3}
+  - {fileID: 102900000, guid: 1670f6779240c40bdad83fc6b4e4bda8, type: 3}
+  startingInventory: []
+  levelSwitches: []
+  gameSwitches: []
+  levelDescription: Level 1
+  endCondition:
+    rid: 132736402331795665
+  references:
+    version: 2
+    RefIds:
+    - rid: 132736402331795665
+      type: {class: Condition, ns: , asm: Assembly-CSharp}
+      data:
+        type: 2
+        conditions: []
+        switchID: Good
+        switchType: 0
+        switchState: 0
+        counterOperator: 0
+        counterArgument: 5
+        itemData: {fileID: 11400000, guid: 559cb52059b604ddeb4fb53c8b167b6d, type: 2}
+        amount: 1000
+        gameObjectToCheck: {fileID: 0}

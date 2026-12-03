@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 30366f4d58bfa4bacacd52c8a9ac5dfe, type: 3}
+  m_Name: Fireball Ability
+  m_EditorClassIdentifier: Assembly-CSharp::FireballAbility
+  <Name>k__BackingField: Fireball
+  <Description>k__BackingField: 'You can now throw fireballs.
+
+    Equip this and
+    click Q.'
+  <Icon>k__BackingField: {fileID: 21300000, guid: 38308db71b9414f8d9117f7ec0519bbe, type: 3}
+  <Type>k__BackingField: 1
+  <Persistent>k__BackingField: 1
+  <Stackable>k__BackingField: 0
+  <Equippable>k__BackingField: 1
+  objectPrefab: {fileID: 1190655117894205420, guid: 2202fe8b097664e938e0c0dd1ba1d2bb, type: 3}
+  force: 40
+  lifeTime: 4
+  timeBetween: 0.2

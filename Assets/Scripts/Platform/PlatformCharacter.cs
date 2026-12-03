@@ -240,6 +240,7 @@ public class PlatformCharacter : MonoBehaviour, IController
     {
         CharacterController.enabled = false;
         transform.position = position;
+        deltaY = 0f;
         CharacterController.enabled = true;
     }
 

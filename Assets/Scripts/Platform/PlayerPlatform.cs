@@ -19,11 +19,15 @@ public class PlayerPlatform : PlayerController
 
     void Update()
     {
-        character.Movement = InputManager.Movement;
+        character.Movement = HasSteps ? InputManager.Movement : Vector2.zero;
     }
+
+    // finiti i passi il personaggio si ferma (non muore)
+    static bool HasSteps => StepTracker.Instance == null || StepTracker.Instance.HasSteps;
 
     public override void Jump()
     {
+        if (!HasSteps) return;
         character.Jump();
     }
 

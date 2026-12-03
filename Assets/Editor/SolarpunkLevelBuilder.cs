@@ -128,8 +128,8 @@ public static class SolarpunkLevelBuilder
                   gameplay = Group("Gameplay");
 
         // --- pozze d'acqua (con collider: acqua bassa, ci si cammina)
-        var sea = Prim(PrimitiveType.Cube, water, "Water", new Vector3(9f, WaterY - 0.05f, 3.5f),
-                       new Vector3(40f, 0.1f, 30f), Water, true);
+        var sea = Prim(PrimitiveType.Cube, water, "Water", new Vector3(0f, WaterY - 0.05f, 0f),
+                       new Vector3(100f, 0.1f, 100f), Water, true);
         sea.GetComponent<Renderer>().sharedMaterial = Mat(Water, 0.6f);
         Prim(PrimitiveType.Cube, water, "WaterBed", new Vector3(9f, WaterY - 0.35f, 3.5f), new Vector3(40f, 0.1f, 30f), new Color32(28, 92, 150, 255));
         var probe = new GameObject("ReflectionProbe").AddComponent<ReflectionProbe>();
@@ -146,6 +146,12 @@ public static class SolarpunkLevelBuilder
                 Island(islands, p);
 
         // --- lastre chiare crepate + muschio + lenticchie d'acqua
+        // lastre spostate a mano nella scena (indice della lastra -> nuova posizione)
+        var slabMoved = new Dictionary<int, Vector3>
+        {
+            { 20, new Vector3(16.1f, -0.54f, 9.13f) },
+            { 29, new Vector3(-3.49f, -0.51f, 9.67f) },
+        };
         int slabs = 0, guard = 0;
         while (slabs < 55 && guard++ < 2000)
         {
@@ -155,6 +161,7 @@ public static class SolarpunkLevelBuilder
             Color32[] slabCols = { Slab, new Color32(222, 220, 208, 255), new Color32(238, 236, 228, 255) };
             var s = Prim(PrimitiveType.Cube, ground, "Slab", new Vector3(x, WaterY + 0.04f, z), new Vector3(w, 0.14f, d),
                          slabCols[rng.Next(3)], true, new Vector3(0, Rand(-15f, 15f), 0));
+            if (slabMoved.TryGetValue(slabs, out var moved)) s.transform.localPosition = moved;
             int moss = rng.Next(1, 5);
             for (int k = 0; k < moss; k++)
                 Prim(PrimitiveType.Sphere, s.transform.parent, "Moss",
@@ -176,42 +183,59 @@ public static class SolarpunkLevelBuilder
         BuildTrain(viaduct, 1.5f, 3);
 
         // --- piattaforme e salti
-        Kenney(new[] { "platform" }, plats, new Vector3(7.8f, 0.5f, 2.2f), recolor: true);
-        Kenney(new[] { "platform" }, plats, new Vector3(6f, 1.3f, 5.2f), recolor: true);
-        Kenney(new[] { "platform-falling", "platform" }, plats, new Vector3(7f, 1.6f, 7.5f), recolor: true);
-        Kenney(new[] { "platform-medium", "platform" }, plats, new Vector3(14.5f, 2f, 1.8f), recolor: true);
-        Kenney(new[] { "platform-falling", "platform" }, plats, new Vector3(16.3f, 2.6f, -1.4f), recolor: true);
-        Kenney(new[] { "platform" }, plats, new Vector3(2.2f, 3.0f, 12.8f), recolor: true);      // dalla collina delle turbine...
-        Kenney(new[] { "platform" }, plats, new Vector3(0f, 3.9f, 12.6f), recolor: true);        // ...fino al viadotto
-        for (int k = 0; k < 3; k++)
-            Kenney(new[] { "brick" }, plats, new Vector3(11.2f + k, 3.4f, 0.2f));
-        Kenney(new[] { "block-coin", "platform" }, plats, new Vector3(12.2f, 4.4f, 0.2f));
+        Kenney(new[] { "platform" }, plats, new Vector3(6.31f, 0.5f, 3.06f), recolor: true).transform.localScale = new Vector3(1.3f, 1f, 1.1f);
+        Kenney(new[] { "platform" }, plats, new Vector3(6.43f, 1.19f, 4.63f), recolor: true);
+        Kenney(new[] { "platform-falling", "platform" }, plats, new Vector3(6.47f, 1.6f, 7.94f), recolor: true).transform.localScale = new Vector3(1.5f, 1f, 1.5f);
+        Kenney(new[] { "platform-medium", "platform" }, plats, new Vector3(14.08f, 1.23f, 2.48f), 0f, 1.5f, recolor: true);
+        Kenney(new[] { "platform" }, plats, new Vector3(14.55f, 1.57f, 0.745f), 0f, 1.5f, recolor: true);
+        Kenney(new[] { "platform-falling", "platform" }, plats, new Vector3(14.08f, 2.73f, -0.6f), 0f, 1.5f, recolor: true);
+        Kenney(new[] { "platform" }, plats, new Vector3(4.09f, 2.29f, 13.07f), recolor: true);    // dalla collina delle turbine...
+        Kenney(new[] { "platform" }, plats, new Vector3(2.51f, 2.83f, 12.8f), recolor: true);
+        Kenney(new[] { "platform" }, plats, new Vector3(1.25f, 3.55f, 12.86f), recolor: true);
+        Kenney(new[] { "platform" }, plats, new Vector3(-0.411f, 4.069f, 12.6f), recolor: true).transform.localScale = new Vector3(1.8f, 1f, 1.2f);
+        Kenney(new[] { "platform" }, plats, new Vector3(-2.042f, 4.432f, 12.6f), 0f, 1.1f, recolor: true);   // ...fino al viadotto
+        Kenney(new[] { "platform" }, plats, new Vector3(13.75f, 1.41f, 9.79f), recolor: true).transform.localScale = new Vector3(1.8f, 1f, 1.8f);
+        Kenney(new[] { "platform" }, plats, new Vector3(14.78f, 2.471f, 11.76f), recolor: true).transform.localScale = new Vector3(1.8f, 1f, 1.8f);
+        Kenney(new[] { "platform" }, plats, new Vector3(15.78f, 3.9f, 12.6f), recolor: true).transform.localScale = new Vector3(1.8f, 1f, 1.2f);
+        // scalinata di mattoni
+        Kenney(new[] { "brick" }, plats, new Vector3(11.2f, 3.4f, 0.2f));
+        Kenney(new[] { "brick" }, plats, new Vector3(12.76f, 2.442f, 0.734f));
+        Kenney(new[] { "brick" }, plats, new Vector3(13.341f, 1.91f, 1.24f));
         // scaletta di mattoni per salire sul tetto del treno
-        Kenney(new[] { "brick" }, plats, new Vector3(-0.2f, Deck + 0.55f, ViaductZ));
-        Kenney(new[] { "brick" }, plats, new Vector3(0.8f, Deck + 1.55f, ViaductZ));
+        Kenney(new[] { "brick" }, plats, new Vector3(-0.4f, Deck + 0.55f, ViaductZ));
+        Kenney(new[] { "brick" }, plats, new Vector3(0.115f, 5.677f, ViaductZ));
+        Kenney(new[] { "brick" }, plats, new Vector3(0.363f, 6.031f, 14.371f));
+        Kenney(new[] { "brick" }, plats, new Vector3(1.145f, 6.432f, 13.977f));
 
         // --- spawn + traguardo
         var spawn = new GameObject("PlayerSpawn").transform;
         spawn.SetParent(gameplay, false);
         spawn.localPosition = new Vector3(-1f, 0.6f, 0.6f);
         spawnPoint = spawn;
-        Kenney(new[] { "flag" }, gameplay, new Vector3(19.2f, 3.5f, 1f), -30f, 1.2f, collider: false);
+        Kenney(new[] { "flag" }, gameplay, new Vector3(19.2f, 3.5f, 1f), -30f, 2f, collider: false);
 
         // --- monete (percorso + bonus sul tetto del treno)
         Vector3[] coinPos =
         {
-            new Vector3(1.2f, .5f, .2f), new Vector3(2.6f, .5f, .6f), new Vector3(4f, .5f, .8f), new Vector3(5.6f, .5f, 1.4f),
-            new Vector3(7.8f, 1.05f, 2.2f), new Vector3(10f, 1.5f, 2.2f), new Vector3(14.5f, 2.55f, 1.8f),
-            new Vector3(16.3f, 3.1f, -1.4f), new Vector3(17.6f, 3.5f, 0f), new Vector3(7f, 2.1f, 7.5f),
-            new Vector3(6f, 1.85f, 5.2f), new Vector3(2.2f, 3.55f, 12.8f), new Vector3(0f, 4.45f, 12.6f),
-            new Vector3(17f, 7f, ViaductZ), new Vector3(13f, 7f, ViaductZ), new Vector3(9f, 7f, ViaductZ),
+            new Vector3(1.2f, .5f, .2f),
+            new Vector3(4f, .5f, .8f),
+            new Vector3(5.962f, 1.068f, 2.874f),
+            new Vector3(14.5f, 2.55f, 1.8f),
+            new Vector3(16.62f, 3.73f, -0.85f),
+            new Vector3(6.01f, 2.38f, 7.2f),
+            new Vector3(8.11f, 1.85f, 4.64f),
+            new Vector3(2.209f, 3.264f, 12.554f),
+            new Vector3(0f, 4.45f, 12.6f),
+            new Vector3(14.18f, 7f, 14.72f),
         };
         var coinType = System.Type.GetType("Coin, Assembly-CSharp");
         if (coinType == null)
             Debug.LogWarning("[Solarpunk] Script 'Coin' non trovato: le monete non saranno raccoglibili. Metti Coin.cs e CoinCounter.cs in Assets/Scripts.");
-        foreach (var p in coinPos)
+        for (int i = 0; i < coinPos.Length; i++)
         {
+            var p = coinPos[i];
             var coin = Kenney(new[] { "coin", "coin-gold" }, coins, p, 30f, 1f, collider: false);
+            if (coin != null) coin.name = $"Coin {i + 1:00}";   // "Coin 01" = prima riga della lista, e cosi' via
             if (coinType != null && coin != null) coin.AddComponent(coinType);   // gira, ondeggia e si raccoglie
         }
         // contatore a schermo "Monete 3/16" (script CoinCounter)
@@ -230,8 +254,8 @@ public static class SolarpunkLevelBuilder
         {
             new Vector3(-1.5f, .5f, -1.5f), new Vector3(.5f, .5f, -1.9f), new Vector3(5.2f, .5f, -1.8f),
             new Vector3(6.8f, .5f, -.4f), new Vector3(-1.8f, .5f, 1.8f), new Vector3(9f, 1.5f, 9.8f),
-            new Vector3(11.8f, 1.5f, 10.3f), new Vector3(12f, 1.5f, 2.8f), new Vector3(19.3f, 3.5f, -1f),
-            new Vector3(16.8f, 3.5f, 1.9f), new Vector3(2.5f, 2.5f, 11.4f), new Vector3(15.8f, 1.55f, 8.2f),
+            new Vector3(11.768f, 1.5f, 8.212f), new Vector3(12f, 1.5f, 2.8f), new Vector3(19.3f, 3.5f, -1f),
+            new Vector3(16.8f, 3.5f, 1.9f), new Vector3(2.729f, 2.5f, 8.416f), new Vector3(15.8f, 1.55f, 8.2f),
         };
         foreach (var p in treePos) Tree(nature, p, Rand(0.9f, 1.25f));
         Vector2[] bigTrees = { new Vector2(-7, -2), new Vector2(-6, 6), new Vector2(25, -1), new Vector2(24, 9), new Vector2(-4, -6), new Vector2(20, -6) };
@@ -249,6 +273,11 @@ public static class SolarpunkLevelBuilder
             Flowers(nature, i + Vector3.up * 0.5f, 10, 2f);
             Ivy(nature, i + new Vector3(0, 0.15f, 2.3f), new Vector3(1.6f, 0.15f, 0.2f), 5, 0.12f, 0.25f);   // muschio che scende dal bordo
         }
+        // fiori spostati a mano nella scena (indice del fiore -> nuova posizione)
+        var flowerMoved = new Dictionary<int, Vector3> { { 67, new Vector3(4.893f, 2.497f, 11.704f) } };
+        int flowerIndex = 0;
+        foreach (Transform t in nature)
+            if (t.name == "Flower" && flowerMoved.TryGetValue(flowerIndex++, out var fp)) t.localPosition = fp;
 
         // --- rovine, serre, energia
         RuinHouse(ruins, new Vector3(9f, 1.5f, 3.4f), -20f);
@@ -304,10 +333,10 @@ public static class SolarpunkLevelBuilder
         Color32 metal = new Color32(90, 90, 92, 255);
         for (int x = x0 + 2; x < x1; x += 8)                               // pali della catenaria
         {
-            Prim(PrimitiveType.Cube, v, "CatenaryPole", new Vector3(x, Deck + 1.9f, ViaductZ - Face * 1.05f), new Vector3(0.08f, 2.6f, 0.08f), metal);
-            Prim(PrimitiveType.Cube, v, "CatenaryArm", new Vector3(x, Deck + 3.1f, ViaductZ - Face * 0.55f), new Vector3(0.08f, 0.08f, 1.1f), metal);
+            Prim(PrimitiveType.Cube, v, "CatenaryPole", new Vector3(x, Deck + 1.9f, ViaductZ - Face * 1.05f), new Vector3(0.08f, 3.2f, 0.08f), metal);
+            Prim(PrimitiveType.Cube, v, "CatenaryArm", new Vector3(x, Deck + 3.4f, ViaductZ - Face * 0.55f), new Vector3(0.08f, 0.08f, 1.1f), metal);
         }
-        Prim(PrimitiveType.Cube, v, "Wire", new Vector3(mid, Deck + 3.05f, ViaductZ), new Vector3(x1 - x0 + 2f, 0.03f, 0.03f), new Color32(60, 60, 60, 255));
+        Prim(PrimitiveType.Cube, v, "Wire", new Vector3(mid, Deck + 3.4f, ViaductZ), new Vector3(x1 - x0 + 2f, 0.03f, 0.03f), new Color32(60, 60, 60, 255));
     }
 
     static void BuildTrain(Transform parent, float x0, int cars)

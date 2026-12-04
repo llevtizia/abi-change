@@ -8,6 +8,20 @@ public class EquippedItemIcon : MonoBehaviour, MMEventListener<InventoryEvent>
     [SerializeField] Color unequippedColor;
     [SerializeField] GameObject keyHint;
 
+    Graphic[] _graphics;
+
+    void Awake()
+    {
+        // Tutte le immagini del cerchio (anello, maschera, icona...): si nascondono quando lo slot e' vuoto.
+        _graphics = GetComponentsInChildren<Graphic>(true);
+        SetVisible(false);
+    }
+
+    void SetVisible(bool visible)
+    {
+        foreach (var g in _graphics) g.enabled = visible;
+    }
+
     void OnEnable()
     {
         this.MMEventStartListening();
@@ -27,9 +41,11 @@ public class EquippedItemIcon : MonoBehaviour, MMEventListener<InventoryEvent>
                 image.sprite = null;
                 image.color = unequippedColor;
                 keyHint.SetActive(false);
+                SetVisible(false);
             }
             else
             {
+                SetVisible(true);
                 image.sprite = e.inventoryItem.ItemData.Icon;
                 image.color = Color.white;
                 keyHint.SetActive(e.inventoryItem.ItemData is ActivableItemData);

@@ -1,97 +1,137 @@
-<<<<<<< HEAD
-# HeroBlocks
+# ABI.change
 
+**Every step you take grows the world back.**
 
+ABI.change is a cozy, gamified walking adventure for adults 40+. Your real-world steps power ABI, a small explorer, on a journey to bring a sleeping world back to life: repairing viaducts, restarting wind turbines and making greenhouses bloom again, one step at a time.
+
+Built with Unity.
+
+---
+
+## Why
+
+Europe is slowly sitting down. Around 150 million Europeans never exercise, and sedentary work brings back pain, sick days and lower wellbeing.
+
+ABI.change is designed to be offered through **corporate welfare programmes**: *employers pay, workers play.* Companies get a simple wellbeing tool for their teams, and employees get a reason to go for a walk every day.
+
+## How it works
+
+The core loop is **Walk → Earn → Explore**:
+
+1. **Walk**: the app reads your daily steps from your phone. Every step counts, even a short activity helps.
+2. **Earn**: reaching daily goals unlocks coins, points, items (Compass, Strider Boots, Ancient Seed…) and achievements.
+3. **Explore**: spend your steps and stamina to guide ABI through his world, find collectibles, meet characters and restore places.
+
+### Features
+
+- **Continuous exploration game**: a persistent 3D world that grows as you walk
+- **Step-based rewards**: daily goals, streaks, coins and items
+- **Personalised exploration**: choose where to go next on the world map
+- **Evolving virtual world**: restored places stay restored and free to explore again
+- **Persistent companion**: ABI waits for you and reminds you when it's time for a walk
+- **Companion app and widgets**: today's steps, weekly progress, backpack, map and home-screen widgets
+
+### Regions
+
+| Region | Description |
+|---|---|
+| **Overgrown Station** | Help ABI bring the old station back to life, one island at a time |
+| **Valley of Falls** | Deep in the desert, the water has returned. Explore the canyon and its oases |
+| **Blossom Shrine** | Climb to the shrine among the cherry blossoms |
+| **Frostlight Village** | Under the northern lights, glowing windows guide you to the lighthouse |
+| **The Sunken Line** | *Coming soon* |
+
+---
 
 ## Getting started
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### Requirements
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+- **Unity**: use the version listed in `ProjectSettings/ProjectVersion.txt` (Unity Hub will suggest it automatically)
+- **Git** and **[Git LFS](https://git-lfs.com/)**: 3D models, textures and other large assets are stored with LFS
 
-## Add your files
+### Clone the project
 
-* [Create](https://docs.gitlab.com/user/project/repository/web_editor/#create-a-file) or [upload](https://docs.gitlab.com/user/project/repository/web_editor/#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/powerupteam/heroblocks.git
-git branch -M main
-git push -uf origin main
+```bash
+git lfs install
+git clone https://github.com/llevtizia/abi-change.git
+cd abi-change
+git lfs pull
 ```
 
-## Integrate with your tools
+Then open the folder from **Unity Hub -> Add -> Add project from disk**. The first import can take a few minutes.
 
-* [Set up project integrations](https://gitlab.com/powerupteam/heroblocks/-/settings/integrations)
+> **Note:** if you clone without Git LFS installed, models and textures will be small text "pointer" files and won't load in Unity. Install LFS and run `git lfs pull`.
 
-## Collaborate with your team
+### Project structure
 
-* [Invite team members and collaborators](https://docs.gitlab.com/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/user/project/merge_requests/creating_merge_requests/)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/user/project/issues/managing_issues/#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+```
+Assets/
+├── Art/            # Models, materials and environments (Intro, Platform, Racing, Shooter…)
+├── Data/           # ScriptableObject data (e.g. coins)
+├── Scenes/         # Game scenes, including Intro and level templates
+├── Scripts/        # Game code (Intro sequence, editor tools…)
+├── ThirdParty/     # External packages (Feel)
+└── mascotte/       # ABI character textures
+```
 
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/topics/autodevops/requirements/)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ci/environments/protected_environments/)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+---
 
 ## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+We work directly on this repository. Please:
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+1. Pull before you start working: `git pull origin main`
+2. Close Unity before switching branches or pulling big changes
+3. Create a branch for bigger features: `git checkout -b feature/my-feature`
+4. Commit `.meta` files together with their assets: Unity needs them
+5. Push and open a Pull Request, or merge into `main` only once it's tested
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+---
 
-## License
-For open source projects, say how it is licensed.
+## Pilot programme
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
-=======
-# abi-change
->>>>>>> 858badb5923ec55cb6245c1b230521620c63c43d
+We're looking for **companies willing to test ABI.change**.
+
+- **You give:** a group of 30–100 volunteers for 8 weeks
+- **You get:** free access, a wellbeing report and early-partner terms
+
+*Walk with us. Become a pilot partner.*
+
+---
+
+## Tell us what you think
+
+Tried ABI.change? We'd love to hear about your experience. Scan the QR code or [open the questionnaire](https://docs.google.com/forms/d/1UqK4YAGwqEk_lvfI20crsjEmJhADwi3y4mP2GOpi_XM/viewform) to fill in our short evaluation form:
+
+<p align="center">
+  <a href="https://docs.google.com/forms/d/1UqK4YAGwqEk_lvfI20crsjEmJhADwi3y4mP2GOpi_XM/viewform">
+    <img src="feedback-qr.png" alt="QR code to the ABI.change evaluation questionnaire" width="220">
+  </a>
+</p>
+
+Your feedback helps us make every walk better.
+
+---
+
+## Team
+
+*Game makers, storytellers, behaviour experts.*
+
+| Name | Role |
+|---|---|
+| Enrico | Developer |
+| Letizia | Developer |
+| Uygar | Marketing & Research |
+| Fahmida | Team Coordinator |
+| Maria | Psychology Expert |
+
+---
+
+## Credits
+
+- 3D assets by [Kenney](https://kenney.nl) (CC0)
+- [Feel](https://feel.moremountains.com/) by More Mountains
+- ABI.change concept: [ibechange.eu](https://ibechange.eu)
+
+*See you on the trail.* 

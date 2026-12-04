@@ -575,6 +575,7 @@ public static class SolarpunkLevelBuilder
         var v = Group("ViaductStructure", parent);
         var xs = new List<int>();
         for (int x = x0; x <= x1; x += 4) xs.Add(x);
+        var vineList = new List<Transform>();
 
         foreach (int x in xs)
         {
@@ -596,9 +597,13 @@ public static class SolarpunkLevelBuilder
             for (int k = 0; k < vines; k++)                                // liane che pendono
             {
                 float L = Rand(0.6f, 2.2f);
-                Prim(PrimitiveType.Cube, v, "Vine", new Vector3(cx + Rand(-r, r), Deck - 0.9f - L / 2f, ViaductZ + Face * 0.85f), new Vector3(0.07f, L, 0.07f), Leaf());
+                vineList.Add(Prim(PrimitiveType.Cube, v, "Vine", new Vector3(cx + Rand(-r, r), Deck - 0.9f - L / 2f, ViaductZ + Face * 0.85f), new Vector3(0.07f, L, 0.07f), Leaf()).transform);
             }
         }
+        // ritocco fatto a mano nella scena (dic 2026): seconda liana del terzo arco spostata.
+        // Applicato dopo la generazione, cosi' la sequenza casuale (rng) del resto del livello non cambia.
+        if (vineList.Count > 8)
+            vineList[8].localPosition = new Vector3(5.99f, 3.13f, vineList[8].localPosition.z);
         float mid = (x0 + x1) / 2f, len = x1 - x0 + 2.4f;
         Prim(PrimitiveType.Cube, v, "GirderDeck", new Vector3(mid, Deck + 0.27f, ViaductZ), new Vector3(len, 0.55f, 2.3f), Rust, true);
         Prim(PrimitiveType.Cube, v, "GirderLine", new Vector3(mid, Deck + 0.2f, ViaductZ + Face * 1.16f), new Vector3(len, 0.08f, 0.02f), new Color32(96, 54, 34, 255));

@@ -208,13 +208,13 @@ public static class WinterLevelBuilder
         // --- percorso: ponte ad arco, piattaforma, scalinate con i lampioni, pontile
         ArchedBridge(paths, new Vector3(2.4f, 0.5f, -0.8f), new Vector3(4.75f, 1.2f, -0.8f), 0.32f);           // P0 -> P1 sopra il fiume
         Kenney(new[] { "platform" }, plats, new Vector3(10.1f, 1.05f, 0f), recolor: 1);                          // P1 -> P2
-        StoneStairs(paths, new Vector3(16f, 2.0f, 0.4f), new Vector3(18.25f, 3.2f, 0.4f), 1.5f, 2);            // P2 -> P3 (faro)
+        var stairsFaro = StoneStairs(paths, new Vector3(16f, 2.0f, 0.4f), new Vector3(18.25f, 3.2f, 0.4f), 1.5f, 2); // P2 -> P3 (faro)
         StoneStairs(paths, new Vector3(5.6f, 1.2f, 0.5f), new Vector3(5.6f, 2.2f, 5.5f), 1.3f, 1);             // P1 -> P4 (lanterne)
         WoodBridge(paths, new Vector3(14f, 2.0f, 3.75f), new Vector3(14f, 1.0f, 6f), 1.1f);                    // P2 -> P5 (pontile)
 
         // --- scalinate per risalire dalla neve
-        StoneStairs(paths, new Vector3(0f, GroundY, -4.4f), new Vector3(0f, 0.5f, -2.5f), 1.5f, 0);            // -> partenza
-        StoneStairs(paths, new Vector3(13.5f, GroundY, -4.6f), new Vector3(13.5f, 2.0f, -0.75f), 1.5f, 0);     // -> piazza
+        var stairsStart = StoneStairs(paths, new Vector3(0f, GroundY, -4.4f), new Vector3(0f, 0.5f, -2.5f), 1.5f, 0);        // -> partenza
+        var stairsPiazza = StoneStairs(paths, new Vector3(13.5f, GroundY, -4.6f), new Vector3(13.5f, 2.0f, -0.75f), 1.5f, 0); // -> piazza
         StoneStairs(paths, new Vector3(28.6f, GroundY, 0.2f), new Vector3(23.75f, 3.2f, 0.2f), 1.6f, 2);      // -> faro (dal retro)
         Kenney(new[] { "brick" }, plats, new Vector3(11.5f, GroundY, 7.8f), recolor: 1);                       // -> capanna da pesca
         Kenney(new[] { "brick" }, plats, new Vector3(11.5f, GroundY, 8.8f), recolor: 1);
@@ -225,8 +225,19 @@ public static class WinterLevelBuilder
         PathStrip(paths, new Vector2(5.6f, -0.6f), new Vector2(5.6f, 0.5f), 1.2f);
         PathStrip(paths, new Vector2(11f, 0f), new Vector2(16f, 0.4f), 2.0f);
         PathStrip(paths, new Vector2(14f, 0.4f), new Vector2(14f, 3.75f), 2.0f);
-        PathStrip(paths, new Vector2(18.25f, 0.4f), new Vector2(22.4f, 0.8f), 3.2f);
+        var pathFaro = PathStrip(paths, new Vector2(18.25f, 0.4f), new Vector2(22.4f, 0.8f), 3.2f);
         PathStrip(paths, new Vector2(21.6f, 0.6f), new Vector2(22.2f, -1.4f), 3.2f);
+
+        // --- ritocchi fatti a mano nella scena (dic 2026), riportati qui per non perderli ricostruendo.
+        // Si applicano dopo la costruzione, cosi' la sequenza casuale (rng) del resto del livello non cambia.
+        SetY(StairStep(stairsFaro, 7), 0.41f);                     // ultimo gradino verso il faro
+        var snowFaro = StairSnow(stairsFaro, 7);                   // neve sull'ultimo gradino: centrata e larga quanto il gradino
+        snowFaro.localPosition = new Vector3(0.034f, snowFaro.localPosition.y, snowFaro.localPosition.z);
+        snowFaro.localScale = new Vector3(1f, snowFaro.localScale.y, snowFaro.localScale.z);
+        SetY(StairStep(stairsStart, 5), 0.3251f);
+        SetY(StairStep(stairsPiazza, 12), 1.0749f);
+        SetY(StairSnow(stairsPiazza, 12), 2.5651f);
+        SetY(pathFaro, 3.2061f);
 
         // --- spawn + traguardo
         var spawn = new GameObject("PlayerSpawn").transform;
@@ -364,13 +375,18 @@ public static class WinterLevelBuilder
         Prim(PrimitiveType.Cylinder, t, "Rod", new Vector3(0.25f, 0.3f, 0f), new Vector3(0.02f, 0.4f, 0.02f), WoodDark, false, new Vector3(0f, 0f, 55f));
     }
 
-    static void PathStrip(Transform parent, Vector2 a, Vector2 b, float y)
+    static Transform PathStrip(Transform parent, Vector2 a, Vector2 b, float y)
     {
         var d = b - a;
         var mid = (a + b) / 2f;
-        Prim(PrimitiveType.Cube, parent, "Dirt Path", new Vector3(mid.x, y + 0.006f, mid.y), new Vector3(0.7f, 0.012f, d.magnitude + 0.5f), DirtPath, false,
-             new Vector3(0f, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 0f));
+        return Prim(PrimitiveType.Cube, parent, "Dirt Path", new Vector3(mid.x, y + 0.006f, mid.y), new Vector3(0.7f, 0.012f, d.magnitude + 0.5f), DirtPath, false,
+             new Vector3(0f, Mathf.Atan2(d.x, d.y) * Mathf.Rad2Deg, 0f)).transform;
     }
+
+    static void SetY(Transform t, float y) => t.localPosition = new Vector3(t.localPosition.x, y, t.localPosition.z);
+    // In "Snowy Stairs" i figli sono creati a coppie: gradino i -> figlio 2i, la sua neve -> figlio 2i+1.
+    static Transform StairStep(Transform stairs, int i) => stairs.GetChild(2 * i);
+    static Transform StairSnow(Transform stairs, int i) => stairs.GetChild(2 * i + 1);
 
     // ================================================================= PLATEAUS, STAIRS, BRIDGES
     static void BuildPlateau(Transform parent, Plateau p)
@@ -411,7 +427,7 @@ public static class WinterLevelBuilder
 
     // Scalinata da "a" (in basso) a "b" (in alto). I gradini sono decorativi:
     // il personaggio cammina su una rampa invisibile (pendenza sempre sotto i 45 gradi).
-    static void StoneStairs(Transform parent, Vector3 a, Vector3 b, float width, int lampCount)
+    static Transform StoneStairs(Transform parent, Vector3 a, Vector3 b, float width, int lampCount)
     {
         Vector3 flat = new Vector3(b.x - a.x, 0f, b.z - a.z);
         float run = flat.magnitude, rise = b.y - a.y;
@@ -442,6 +458,7 @@ public static class WinterLevelBuilder
             float f = (k + 1f) / (lampCount + 1f);
             LampPost(t, new Vector3(width / 2f + 0.3f, rise * f, run * f));
         }
+        return t;
     }
 
     // Ponte ad arco bianco e blu: le assi seguono la curva e hanno ciascuna il proprio collider.

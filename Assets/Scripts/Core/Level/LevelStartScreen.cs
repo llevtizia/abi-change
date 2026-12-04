@@ -8,6 +8,8 @@ public class LevelStartScreen : MonoBehaviour
 {
     [SerializeField] TMP_Text titleLabel;
     [SerializeField] TMP_Text descriptionLabel;
+    [Tooltip("Titolo mostrato all'inizio del livello. Vuoto = nome della scena.")]
+    [SerializeField] string title;
 
     CanvasGroup _canvasGroup;
 
@@ -19,7 +21,7 @@ public class LevelStartScreen : MonoBehaviour
 
     void Start()
     {
-        titleLabel.text = SceneManager.GetActiveScene().name;
+        titleLabel.text = string.IsNullOrWhiteSpace(title) ? SceneManager.GetActiveScene().name : title;
         descriptionLabel.text = LevelLogic.Instance.LevelDescription;
         StartCoroutine(DisplayCo());
     }

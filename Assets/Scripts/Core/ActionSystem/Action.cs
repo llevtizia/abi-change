@@ -102,6 +102,7 @@ public class Action : IDamager
             case ActionType.Heal:
                 if (PlayerController.Instance.TryGetComponent(out health))
                     health.Heal(5);
+                if (StepTracker.Instance != null) StepTracker.Instance.Heal();   // la stamina sono i passi: la barra risale
                 break;
             case ActionType.ToggleGameObject:
                 gameObject.SetActive(!gameObject.activeSelf);

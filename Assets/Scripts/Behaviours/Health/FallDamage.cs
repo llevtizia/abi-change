@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// Quando il player cade dalle isole lo riporta sull'ultimo punto sicuro.
-/// Con Damage > 0 gli toglie anche vita (in abi-1 è 0: le cadute non costano nulla).
+/// Con Damage > 0 gli toglie anche vita (in OvergrownStation è 0: le cadute non costano nulla).
 [AddComponentMenu("Hero Blocks/Abilities/Fall Damage")]
 [RequireComponent(typeof(Health))]
 public class FallDamage : MonoBehaviour, IDamager

@@ -12,6 +12,7 @@
 using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
+using UnityEditor.Events;
 using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -212,7 +213,9 @@ public static class SolarpunkLevelBuilder
         spawn.SetParent(gameplay, false);
         spawn.localPosition = new Vector3(-1f, 0.6f, 0.6f);
         spawnPoint = spawn;
-        Kenney(new[] { "flag" }, gameplay, new Vector3(19.2f, 3.5f, 1f), -30f, 2f, collider: false);
+        var flag = Kenney(new[] { "flag" }, gameplay, new Vector3(19.2f, 3.5f, 1f), -30f, 2f, collider: false);
+        FlagGoal(flag);
+        DoubleSidedFlag(flag);   // il telo si vede anche da dietro
 
         // --- monete (percorso + bonus sul tetto del treno)
         Vector3[] coinPos =
@@ -238,7 +241,7 @@ public static class SolarpunkLevelBuilder
             if (coin != null) coin.name = $"Coin {i + 1:00}";   // "Coin 01" = prima riga della lista, e cosi' via
             if (coinType != null && coin != null) coin.AddComponent(coinType);   // gira, ondeggia e si raccoglie
         }
-        // contatore a schermo "Monete 3/16" (script CoinCounter)
+        // contatore a schermo "Coins 3/16" (script CoinCounter)
         var counterType = System.Type.GetType("CoinCounter, Assembly-CSharp");
         if (counterType != null)
         {
@@ -290,6 +293,280 @@ public static class SolarpunkLevelBuilder
         foreach (var p in panels) SolarPanel(energy, p);
         Turbine(energy, new Vector3(3.3f, 2.5f, 9.3f));
         Turbine(energy, new Vector3(5.4f, 2.5f, 10.6f));
+
+        // --- oggetti piazzati a mano nella scena
+        BuildHandPlaced(Group("Props"));
+
+        // --- nuvole bianche sopra l'acqua, intorno alle isole
+        BuildClouds(Group("Clouds"));
+    }
+
+    // ================================================================= NUVOLE
+    // Nuvole "a batuffolo" fatte di sfere bianche, basse sopra l'acqua e lontane dalle isole,
+    // cosi' la camera (che guarda dall'alto) le vede ai lati senza coprire il personaggio.
+    // Galleggiano piano avanti e indietro (CloudDrift). Non hanno collider e non fanno ombra.
+    const int CloudCount = 16;
+    const float CloudMinY = 1.3f, CloudMaxY = 2.4f;   // coordinate del livello (scala 2): poco sopra le isole, cosi' non coprono il personaggio
+    const float CloudIslandDistance = 3.6f;           // distanza minima dal centro delle isole
+
+    static void BuildClouds(Transform parent)
+    {
+        var crng = new System.Random(23);               // generatore a parte: non cambia il resto del livello
+        float R(float a, float b) => a + (float)crng.NextDouble() * (b - a);
+        var mat = CloudMat();
+        var placed = new List<Vector3>();
+        for (int tries = 0; placed.Count < CloudCount && tries < 2000; tries++)
+        {
+            var p = new Vector3(R(-7f, 25f), R(CloudMinY, CloudMaxY), R(-7f, 11f));                    // z < 11: lontane dal viadotto
+            if (!FarFromIslands(p.x, p.z, CloudIslandDistance)) continue;
+            if (placed.Exists(q => new Vector2(q.x - p.x, q.z - p.z).magnitude < 4.5f)) continue;
+            placed.Add(p);
+        }
+        for (int i = 0; i < placed.Count; i++)
+        {
+            var cloud = Prop(parent, "Cloud" + (i + 1), placed[i], R(0f, 360f));
+            int puffs = 4 + crng.Next(4);
+            float length = R(1.6f, 2.8f);
+            for (int k = 0; k < puffs; k++)
+            {
+                float u = puffs == 1 ? 0f : k / (puffs - 1f) - 0.5f;          // da un capo all'altro
+                float size = R(0.9f, 1.4f) * (1f - Mathf.Abs(u) * 0.8f);        // piu' grandi al centro
+                var pos = new Vector3(u * length, size * 0.25f + R(-0.05f, 0.1f), R(-0.35f, 0.35f));
+                var puff = Prim(PrimitiveType.Sphere, cloud, "Puff", pos, new Vector3(size, size * 0.8f, size), Color.white);
+                var r = puff.GetComponent<Renderer>();
+                r.sharedMaterial = mat;
+                r.shadowCastingMode = ShadowCastingMode.Off;
+                r.receiveShadows = false;
+            }
+            // base piatta, come le nuvole dei cartoni
+            var flat = Prim(PrimitiveType.Sphere, cloud, "Base", new Vector3(0f, 0.05f, 0f), new Vector3(length + 1f, 0.45f, 1.2f), Color.white);
+            var fr = flat.GetComponent<Renderer>();
+            fr.sharedMaterial = mat; fr.shadowCastingMode = ShadowCastingMode.Off; fr.receiveShadows = false;
+            var drift = cloud.gameObject.AddComponent<CloudDrift>();
+            drift.distance = R(0.8f, 1.6f);
+            drift.period = R(30f, 55f);
+        }
+    }
+
+    // bianco, opaco, con un po' di luce propria: resta bianco anche dal lato in ombra
+    static Material CloudMat()
+    {
+        string path = $"{MaterialsFolder}/SP_Cloud.mat";
+        var m = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (m != null) return m;
+        EnsureFolder(MaterialsFolder);
+        var shader = Shader.Find("Universal Render Pipeline/Lit");
+        if (shader == null) shader = Shader.Find("Standard");
+        m = new Material(shader);
+        // il channel mixer del Volume aggiunge il 10% di rosso al verde e al blu:
+        // un filo di verde in meno qui fa uscire le nuvole bianche invece che verdine
+        var cloudWhite = new Color(1f, 0.9f, 1f);
+        if (m.HasProperty("_BaseColor")) m.SetColor("_BaseColor", cloudWhite);
+        if (m.HasProperty("_Color")) m.SetColor("_Color", cloudWhite);
+        if (m.HasProperty("_Smoothness")) m.SetFloat("_Smoothness", 0f);
+        if (m.HasProperty("_Glossiness")) m.SetFloat("_Glossiness", 0f);
+        if (m.HasProperty("_SpecularHighlights")) { m.SetFloat("_SpecularHighlights", 0f); m.EnableKeyword("_SPECULARHIGHLIGHTS_OFF"); }
+        if (m.HasProperty("_EnvironmentReflections")) { m.SetFloat("_EnvironmentReflections", 0f); m.EnableKeyword("_ENVIRONMENTREFLECTIONS_OFF"); }
+        m.SetColor("_EmissionColor", cloudWhite * 0.5f);   // piu' alta diventa azzurra
+        AssetDatabase.CreateAsset(m, path);
+        m.EnableKeyword("_EMISSION");                  // va riattivata dopo CreateAsset, se no URP la toglie
+        m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.RealtimeEmissive;
+        EditorUtility.SetDirty(m);
+        return m;
+    }
+
+    // ================================================================= TRAGUARDO
+    // Quando il personaggio tocca la bandiera accende lo switch "Good".
+    // La condizione di fine del LevelLogic (switch "Good" = On) diventa vera e il livello è vinto.
+    // Il trigger sta su un figlio ("FlagGoal") perché ColliderTrigger, con Disable On Trigger,
+    // spegne l'oggetto su cui si trova: così si spegne il trigger e la bandiera resta visibile.
+    const string FlagSwitchID = "Good";
+
+    // Il telo della bandiera Kenney ha le facce solo davanti: da dietro sparisce e resta solo l'asta.
+    // Una copia del suo materiale con "Render Face: Both" lo fa vedere da tutti e due i lati.
+    // Usato da tutti i builder (ognuno ha la sua copia, perche' i colori della bandiera cambiano).
+    internal static void DoubleSidedFlag(GameObject flag)
+    {
+        if (flag == null || !flag.TryGetComponent<Renderer>(out var r) || r.sharedMaterial == null) return;
+        var src = r.sharedMaterial;
+        if (src.HasProperty("_Cull") && src.GetFloat("_Cull") == (float)CullMode.Off) return;   // gia' a doppia faccia
+        const string folder = "Assets/Art/Platform/Materials/Flags";
+        if (!AssetDatabase.IsValidFolder(folder)) AssetDatabase.CreateFolder("Assets/Art/Platform/Materials", "Flags");
+        string path = $"{folder}/{src.name} DoubleSided.mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(path);
+        if (mat == null) { mat = new Material(src); AssetDatabase.CreateAsset(mat, path); }
+        else mat.CopyPropertiesFromMaterial(src);
+        if (mat.HasProperty("_Cull")) mat.SetFloat("_Cull", (float)CullMode.Off);
+        mat.doubleSidedGI = true;
+        EditorUtility.SetDirty(mat);
+        r.sharedMaterial = mat;
+    }
+
+    // usato anche da DesertLevelBuilder
+    internal static void FlagGoal(GameObject flag)
+    {
+        if (flag == null) return;
+        var goal = new GameObject("FlagGoal");
+        goal.transform.SetParent(flag.transform, false);
+
+        // box un po' più largo della bandiera: circa 3 x 4 x 3 m nel mondo
+        var box = goal.AddComponent<BoxCollider>();
+        box.isTrigger = true;
+        var mf = flag.GetComponentInChildren<MeshFilter>();
+        Bounds b = mf != null && mf.sharedMesh != null ? mf.sharedMesh.bounds : new Bounds(new Vector3(0f, 0.6f, 0f), new Vector3(0.3f, 1.2f, 0.3f));
+        box.center = b.center;
+        box.size = new Vector3(0.75f, Mathf.Max(b.size.y, 1f), 0.75f);
+
+        var action = goal.AddComponent<ActionTrigger>();
+        action.SetAction(new Action
+        {
+            type = ActionType.Switch,
+            switchID = FlagSwitchID,
+            switchEventType = SwitchEventType.BooleanSet,
+            booleanState = SwitchBooleanState.On,
+        });
+        EnsureLevelSwitch(FlagSwitchID);
+
+        var trigger = goal.AddComponent<ColliderTrigger>();
+        var so = new SerializedObject(trigger);
+        so.FindProperty("_collisionBehaviour").enumValueIndex = (int)CollisionBehaviour.PlayerOnly;
+        so.FindProperty("_disableOnTrigger").boolValue = true;
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    // Aggiunge lo switch alla lista del LevelLogic della scena, se non c'è già.
+    static void EnsureLevelSwitch(string id)
+    {
+        var logic = Object.FindAnyObjectByType<LevelLogic>(FindObjectsInactive.Include);
+        if (logic == null)
+        {
+            Debug.LogWarning($"[Solarpunk] LevelLogic non trovato: aggiungi a mano lo switch \"{id}\".");
+            return;
+        }
+        var switches = new List<Switch>(logic.LevelSwitches ?? new Switch[0]);
+        if (switches.Exists(s => s != null && s.ID == id)) return;
+
+        Undo.RecordObject(logic, "Add Level Switch");
+        switches.Add(new Switch(id, SwitchType.Boolean));
+        logic.SetData(logic.LevelDescription, logic.EndCondition, switches.ToArray());
+        PrefabUtility.RecordPrefabInstancePropertyModifications(logic);
+        EditorUtility.SetDirty(logic);
+    }
+
+    // ================================================================= OGGETTI MESSI A MANO
+    // Oggetti che erano stati piazzati a mano nella scena, salvati qui.
+    // Coordinate del livello come il resto dello script: il livello ha scala 2,
+    // quindi scala 0.5 = grandezza originale del modello.
+    const string KenneyKit = "Assets/Art/Platform/Models/kenney_platformer-kit/Models/";
+
+    static void BuildHandPlaced(Transform props)
+    {
+        // zona in cui la nebbia si dirada
+        var fog = new GameObject("FogZone");
+        fog.transform.SetParent(props, false);
+        Place(fog.transform, new Vector3(-1.3f, -0.575f, -9.9f), 90f, 0.5f);
+        var fogZone = fog.AddComponent<FogZone>();        // aggiunge da solo il BoxCollider
+        fogZone.densityInside = 0.002f;
+        fogZone.fadeTime = 1f;
+        var fogBox = fog.GetComponent<BoxCollider>();
+        fogBox.isTrigger = true;
+        fogBox.center = Vector3.zero;
+        fogBox.size = new Vector3(95f, 50f, 30f);
+
+        // forziere spento (si può accendere con un'azione)
+        var chest = PlaceAsset(KenneyKit + "OBJ format/chest.obj", props, "chest", new Vector3(-3.425f, 0.525f, -0.06f), 90f, 0.5f);
+        if (chest != null) chest.SetActive(false);
+
+        // piante e fiori vicino alla partenza
+        PlaceAsset(KenneyKit + "FBX format/plant.fbx", props, "plant", new Vector3(-1.635f, 0.495f, -0.94f), 90f, 0.5f);
+        PlaceAsset(KenneyKit + "FBX format/plant.fbx", props, "plant (1)", new Vector3(-1.395f, 0.495f, -1.075f), 90f, 0.5f);
+        PlaceAsset(KenneyKit + "FBX format/plant.fbx", props, "plant (2)", new Vector3(-1.81f, 0.495f, -1.58f), 90f, 0.5f);
+        PlaceAsset(KenneyKit + "FBX format/flowers-tall.fbx", props, "flowers-tall", new Vector3(-1.735f, 0.475f, -1.27f), 90f, 0.5f);
+        PlaceAsset(KenneyKit + "OBJ format/flowers.obj", props, "flowers", new Vector3(-0.67f, 0.495f, -1.4438f), 90f, 0.5f);
+        PlaceAsset(KenneyKit + "OBJ format/flowers-tall.obj", props, "flowers-tall (1)", new Vector3(1.915f, 0.465f, -0.6408f), 90f, 0.5f);
+        PlaceAsset(KenneyKit + "FBX format/flowers.fbx", props, "flowers (1)", new Vector3(-1.63f, 0.485f, 1.25f), 90f, 0.5f);
+
+        // forziere che dà le Jumping Shoes
+        var itemsChest = PlaceAsset("Assets/Prefabs/General/PreviousItemsChest.prefab", props, "PreviousItemsChest",
+                                    new Vector3(1.46f, 0.525f, -0.88f), 90f, 0.5f);
+        if (itemsChest != null)
+        {
+            var icon = itemsChest.transform.Find("InteractionCanvas/Image") as RectTransform;
+            if (icon != null) icon.anchoredPosition3D = new Vector3(-0.82f, 0.88f, 0.87f);
+            var logic = itemsChest.transform.Find("ChestInteractionLogic");
+            var inventoryChest = logic != null ? logic.GetComponent<InventoryChest>() : null;
+            if (inventoryChest != null)
+            {
+                var trigger = logic.gameObject.AddComponent<ActionTrigger>();
+                trigger.SetAction(new Action
+                {
+                    type = ActionType.AddItem,
+                    itemData = AssetDatabase.LoadAssetAtPath<ItemData>("Assets/Data/Abilities/Jumping Shoes.asset"),
+                    quantity = 1,
+                });
+                UnityEventTools.AddVoidPersistentListener(inventoryChest.OnInteract, trigger.Execute);
+                PrefabUtility.RecordPrefabInstancePropertyModifications(inventoryChest);
+            }
+        }
+
+        // cartelli
+        Sign(props, "Sign", new Vector3(6.97f, 0.44f, 0.6f), 229.91f, new Color(1f, 0.58431375f, 0f),
+             "Keep walking until you reach the flag.", "Every step counts!");
+        Sign(props, "Sign (1)", new Vector3(4.935f, 2.446f, 11.23f), 229.91f, new Color(1f, 0.58601606f, 0f),
+             "Keep going!");
+
+        // oggetto vuoto (il modello della rampa era stato tolto): lasciato per fedeltà alla scena
+        var slope = new GameObject("block-grass-large-slope");
+        slope.transform.SetParent(props, false);
+        Place(slope.transform, new Vector3(-3.0841f, -0.55f, 1.3918f), 90f, 0.5f);
+
+        // frecce verso la meta
+        PlaceAsset(KenneyKit + "FBX format/arrows.fbx", props, "arrows", new Vector3(8.9833f, 1.51f, 5.5432f), 275f, 1f);
+    }
+
+    static void Sign(Transform parent, string name, Vector3 pos, float yaw, Color iconColor, params string[] lines)
+    {
+        var sign = PlaceAsset("Assets/Prefabs/General/Sign.prefab", parent, name, pos, yaw, 0.5f);
+        if (sign == null) return;
+        var board = sign.transform.Find("sign");                 // il cartello è alzato di 0.12 rispetto al prefab
+        if (board != null) board.localPosition = new Vector3(0f, 0.12f, 0f);
+
+        var npc = sign.GetComponent<SpeakerNpc>();
+        var so = new SerializedObject(npc);
+        var dialogue = so.FindProperty("defaultDialogue");
+        dialogue.arraySize = lines.Length;      // le righe nuove copiano lo stile della prima
+        for (int i = 0; i < lines.Length; i++)
+            dialogue.GetArrayElementAtIndex(i).FindPropertyRelative("line.text").stringValue = lines[i];
+        so.ApplyModifiedPropertiesWithoutUndo();
+
+        var icon = sign.transform.Find("InteractionCanvas/Image");
+        var image = icon != null ? icon.GetComponent<UnityEngine.UI.Image>() : null;
+        if (image != null)
+        {
+            image.color = iconColor;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(image);
+        }
+    }
+
+    static GameObject PlaceAsset(string path, Transform parent, string name, Vector3 pos, float yaw, float scale)
+    {
+        var asset = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        if (asset == null)
+        {
+            Debug.LogWarning("[Solarpunk] Asset mancante: " + path);
+            return null;
+        }
+        var go = (GameObject)PrefabUtility.InstantiatePrefab(asset, parent);
+        go.name = name;
+        Place(go.transform, pos, yaw, scale);
+        return go;
+    }
+
+    static void Place(Transform t, Vector3 pos, float yaw, float scale)
+    {
+        t.localPosition = pos;
+        t.localRotation = Quaternion.Euler(0f, yaw, 0f);
+        t.localScale = Vector3.one * scale;
     }
 
     // ================================================================= VIADUCT & TRAIN
@@ -500,7 +777,13 @@ public static class SolarpunkLevelBuilder
         RenderSettings.fogMode = FogMode.Exponential;
         RenderSettings.fogColor = new Color(0.8f, 0.9f, 0.96f);
         RenderSettings.fogDensity = 0.006f;
+
+        // cielo sfumato (blu in alto, all'orizzonte lo stesso colore della nebbia)
+        var sky = AssetDatabase.LoadAssetAtPath<Material>(SkyMaterialPath);
+        if (sky != null) { RenderSettings.skybox = sky; DynamicGI.UpdateEnvironment(); }
+        else Debug.LogWarning("[Solarpunk] Cielo non trovato: " + SkyMaterialPath);
     }
+    const string SkyMaterialPath = "Assets/Art/Sky/ABI Sky.mat";
 
     // ================================================================= HELPERS
     // Gira il livello verso la camera e lo sposta sotto il personaggio.

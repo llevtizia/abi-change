@@ -9,6 +9,8 @@ public class LevelWinScreen : MonoBehaviour, MMEventListener<LevelEvent>
 	[SerializeField] EndLevelEntry endLevelPrefab;
 	[SerializeField] Transform endLevelParent;
 	[SerializeField] CanvasGroup blackScreen;
+	[Tooltip("Mostra sotto \"Level Complete\" l'elenco degli switch del livello e il loro stato.")]
+	[SerializeField] bool showSwitches = true;
 
 	CanvasGroup _canvasGroup;
 	Coroutine _displayCoroutine;
@@ -57,10 +59,13 @@ public class LevelWinScreen : MonoBehaviour, MMEventListener<LevelEvent>
 	{
 		if (eventType.type != LevelEventType.Completed || _displayCoroutine != null) return;
 
-		foreach (var levelSwitch in LevelLogic.Instance.LevelSwitches)
+		if (showSwitches)
 		{
-			var endLevelEntry = Instantiate(endLevelPrefab, endLevelParent);
-			endLevelEntry.SetData(LevelManager.Instance.GetSwitch(levelSwitch.ID));
+			foreach (var levelSwitch in LevelLogic.Instance.LevelSwitches)
+			{
+				var endLevelEntry = Instantiate(endLevelPrefab, endLevelParent);
+				endLevelEntry.SetData(LevelManager.Instance.GetSwitch(levelSwitch.ID));
+			}
 		}
 
 		_displayCoroutine = StartCoroutine(DisplayCo());

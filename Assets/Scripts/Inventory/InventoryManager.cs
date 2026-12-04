@@ -5,8 +5,19 @@ using MoreMountains.Tools;
 using UnityEngine;
 using UnityEngine.Events;
 
-public class InventoryManager : MMSingleton<InventoryManager>
+public class InventoryManager : MMSingleton<InventoryManager>, MMEventListener<LevelEvent>
 {
+    // Oggetti "Persistent" (es. le monete) che passano al livello successivo.
+    // Vengono salvati quando il livello e' vinto e rimessi nell'inventario all'inizio del livello dopo.
+    // Se ricominci un livello riparti con quello che avevi all'inizio di quel livello.
+    static readonly List<(ItemData item, int quantity)> _carried = new List<(ItemData, int)>();
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    static void ResetCarried() => _carried.Clear();
+
+    // per ricominciare da zero (es. tornando al menu)
+    public static void ClearCarriedItems() => _carried.Clear();
+
     [SerializeField] List<InventoryItem> _items = new List<InventoryItem>();
     public List<InventoryItem> Items => _items;
 
@@ -23,7 +34,36 @@ public class InventoryManager : MMSingleton<InventoryManager>
         {
             _itemsDictionary.Add(item.ItemData, item);
         }
+
+        foreach (var (itemData, quantity) in _carried)
+        {
+            if (itemData == null) continue;
+            if (_itemsDictionary.TryGetValue(itemData, out var existing))
+            {
+                if (itemData.Stackable) existing.AddQuantitySilently(quantity);
+                continue;
+            }
+            var restored = new InventoryItem(itemData, itemData.Stackable ? quantity : 1);
+            _items.Add(restored);
+            _itemsDictionary.Add(itemData, restored);
+        }
     }
+
+    void OnEnable() => this.MMEventStartListening<LevelEvent>();
+    void OnDisable() => this.MMEventStopListening<LevelEvent>();
+
+    public void OnMMEvent(LevelEvent e)
+    {
+        if (e.type != LevelEventType.Completed) return;
+        _carried.Clear();
+        foreach (var item in _items)
+            if (item.ItemData != null && item.ItemData.Persistent && item.Quantity > 0)
+                _carried.Add((item.ItemData, item.Quantity));
+    }
+
+    // Quantita' di un oggetto nell'inventario (0 se non c'e')
+    public int CountOf(ItemData itemData) =>
+        itemData != null && _itemsDictionary.TryGetValue(itemData, out var item) ? item.Quantity : 0;
 
     void Start()
     {
@@ -52,7 +92,8 @@ public class InventoryManager : MMSingleton<InventoryManager>
         AddItem(item, 1);
     }
 
-    public InventoryItem AddItem(ItemData item, int quantity)
+    // notify = false: non mostra la finestra "oggetto ottenuto" (usato per le monete)
+    public InventoryItem AddItem(ItemData item, int quantity, bool notify = true)
     {
         if (item == null)
         {
@@ -90,7 +131,7 @@ public class InventoryManager : MMSingleton<InventoryManager>
         _itemsDictionary.Add(item, newItem);
         newItem.Pickup();
 
-        InventoryEvent.Trigger(newItem, InventoryEventType.Add);
+        if (notify) InventoryEvent.Trigger(newItem, InventoryEventType.Add);
 
         return newItem;
     }

@@ -14,6 +14,11 @@ public class Coin : MonoBehaviour
     public static int Collected { get; private set; }
     public static event System.Action<Coin> OnCollected;
 
+    // l'oggetto d'inventario "Coin" (Assets/Resources/Coin.asset): le monete prese restano
+    // nell'inventario, passano al livello dopo e si possono spendere (es. dalla volpe)
+    static ItemData _item;
+    public static ItemData Item => _item != null ? _item : (_item = Resources.Load<ItemData>("Coin"));
+
     [Header("Animazione")]
     public float spinSpeed = 120f;      // gradi al secondo
     public float bobHeight = 0.08f;     // quanto sale e scende
@@ -35,6 +40,14 @@ public class Coin : MonoBehaviour
         All.Clear();
         Collected = 0;
         OnCollected = null;
+        // ogni livello riparte da 0 monete raccolte (il contatore e' statico e sopravvive al cambio scena)
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded -= OnSceneLoaded;
+        UnityEngine.SceneManagement.SceneManager.sceneLoaded += OnSceneLoaded;
+    }
+
+    static void OnSceneLoaded(UnityEngine.SceneManagement.Scene scene, UnityEngine.SceneManagement.LoadSceneMode mode)
+    {
+        if (mode == UnityEngine.SceneManagement.LoadSceneMode.Single) Collected = 0;
     }
 
     void Awake()
@@ -78,6 +91,7 @@ public class Coin : MonoBehaviour
 
         taken = true;
         Collected++;
+        if (Item != null && InventoryManager.HasInstance) InventoryManager.Instance.AddItem(Item, 1, notify: false);
         if (pickupSound != null) AudioSource.PlayClipAtPoint(pickupSound, transform.position, volume);
         OnCollected?.Invoke(this);
         StartCoroutine(Pop());

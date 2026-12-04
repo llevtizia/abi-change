@@ -11,6 +11,7 @@ GameObject:
   - component: {fileID: 3490814020071704232}
   - component: {fileID: 9163074690001814428}
   - component: {fileID: 6181134683520378792}
+  - component: {fileID: 1984031162201775010}
   m_Layer: 0
   m_Name: PlatformCamera
   m_TagString: Untagged
@@ -139,3 +140,24 @@ MonoBehaviour:
       Wait: 1
       Time: 2
     Restrictions: 0
+--- !u!114 &1984031162201775010
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2827805407275243584}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: affeddff4677f4979b17ab007c8674c4, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: Assembly-CSharp::CameraOrbitControls
+  rotateStep: 45
+  rotateSmoothing: 8
+  pitchStep: 10
+  minPitch: 10
+  maxPitch: 80
+  minZoom: 0.55
+  maxZoom: 1.5
+  zoomStep: 0.1
+  zoomSmoothing: 8

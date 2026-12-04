@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: GameSettings
   m_EditorClassIdentifier: Assembly-CSharp::GameSettings
   <LevelNames>k__BackingField:
-  - abi-1
-  - PlatformTemplate
-  - FPSTemplate
-  - RacingTemplate
+  - OvergrownStation
+  - Valley of Falls
+  - Blossom Shrine
+  - Frostlight Village
   <Switches>k__BackingField: []
   <HitMaterial>k__BackingField: {fileID: 2100000, guid: 377b6a705c3a84ce8a000a726ae838a0, type: 2}

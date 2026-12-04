@@ -1,5 +1,6 @@
 // CoinCounter.cs  —  mettilo in Assets/Scripts (NON nella cartella Editor)
-// Mostra "Monete 3/15" in alto a destra e, quando le hai prese tutte, lancia
+// Mostra in alto a destra le monete che hai (anche dai livelli prima) e, tra parentesi,
+// quelle prese in questo livello: "Coins 13  (3/10)" e, quando le hai prese tutte, lancia
 // l'evento "On All Collected" (dall'Inspector puoi collegarci quello che vuoi:
 // aprire un passaggio, attivare uno switch, mostrare un messaggio...).
 // Lo script SolarpunkLevelBuilder lo crea da solo nel gruppo Gameplay.
@@ -10,7 +11,7 @@ using UnityEngine.Events;
 public class CoinCounter : MonoBehaviour
 {
     public bool showOnScreen = true;
-    public string label = "Monete";
+    public string label = "Coins";
     public int fontSize = 30;
     public Color textColor = new Color(1f, 0.82f, 0.25f);
 
@@ -42,11 +43,13 @@ public class CoinCounter : MonoBehaviour
 
     void OnGUI()
     {
-        if (!showOnScreen || Coin.All.Count == 0) return;
+        if (!showOnScreen || Coin.All.Count == 0 || CoinCounterUI.IsShown) return;   // c'e' gia' la bubble nel HUD
+        int wallet = InventoryManager.HasInstance && Coin.Item != null ? InventoryManager.Instance.CountOf(Coin.Item) : Coin.Collected;
         if (style == null) { style = new GUIStyle(GUI.skin.label) { fontStyle = FontStyle.Bold }; style.normal.textColor = Color.white; style.alignment = TextAnchor.UpperRight; }
         style.fontSize = Mathf.RoundToInt(fontSize * (1f + pulse * 0.25f));
 
-        string text = done ? $"{label} {Coin.Collected}/{Coin.All.Count}  ★" : $"{label} {Coin.Collected}/{Coin.All.Count}";
+        string level = $"({Coin.Collected}/{Coin.All.Count}{(done ? " ★" : "")})";
+        string text = $"{label} {wallet}  {level}";
         var rect = new Rect(Screen.width - 624, 18, 600, 60); // in alto a destra, per non coprire la barra della vita
 
         var old = GUI.color;

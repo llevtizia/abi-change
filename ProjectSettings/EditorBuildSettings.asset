@@ -18,8 +18,20 @@ EditorBuildSettings:
     path: Assets/Scenes/_/Templates/RacingTemplate.unity
     guid: 1670f6779240c40bdad83fc6b4e4bda8
   - enabled: 1
-    path: Assets/Scenes/abi-1.unity
+    path: Assets/Scenes/OvergrownStation.unity
     guid: c36599d6a4d78455782730b40d9c22da
+  - enabled: 1
+    path: Assets/Scenes/_/Templates/PlatformBase.unity
+    guid: 4804b164f4a20475aa87414f666646ac
+  - enabled: 1
+    path: Assets/Scenes/Valley of Falls.unity
+    guid: c93319bfb902844e1b39c70f9be61153
+  - enabled: 1
+    path: Assets/Scenes/Blossom Shrine.unity
+    guid: 76175408bd0074e1ca409bd8d875546a
+  - enabled: 1
+    path: Assets/Scenes/Frostlight Village.unity
+    guid: 8de8a535bb2f44045bdc16882f6be027
   m_configObjects:
     com.unity.dt.app-ui: {fileID: 11400000, guid: 1b1c20d82303e4b5781c3ef50ac1449f, type: 2}
     com.unity.input.settings.actions: {fileID: -944628639613478452, guid: 052faaac586de48259a63d0c4782560b, type: 3}

@@ -10,7 +10,9 @@ public class DialogueSM
     List<DialogueBlock> _currentDialogue;
 
     public bool IsDone => _index >= _currentDialogue.Count;
-    public bool WaitingForAnswer => !IsDone && LastBlock.hasAnswers;
+    // vero anche quando la battuta con le risposte e' l'ultima del dialogo
+    // (prima con !IsDone le risposte non comparivano e il dialogo si chiudeva)
+    public bool WaitingForAnswer => _index > 0 && _index <= _currentDialogue.Count && LastBlock.hasAnswers;
 
     public DialogueBlock LastBlock => _index == 0 || _index > _currentDialogue.Count ? default : _currentDialogue[_index - 1];
 

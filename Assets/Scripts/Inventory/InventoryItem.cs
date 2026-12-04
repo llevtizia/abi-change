@@ -8,6 +8,17 @@ public class InventoryItem
     [SerializeField] ItemData _itemData;
     [SerializeField] int _quantity;
 
+    public InventoryItem() { }
+
+    // crea l'oggetto senza lanciare InventoryEvent (usato per riportare gli oggetti da un livello all'altro)
+    public InventoryItem(ItemData itemData, int quantity)
+    {
+        _itemData = itemData;
+        _quantity = quantity;
+    }
+
+    internal void AddQuantitySilently(int amount) => _quantity += amount;
+
     public ItemData ItemData
     {
         get => _itemData;

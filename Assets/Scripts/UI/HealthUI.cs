@@ -55,9 +55,8 @@ public class HealthUI : MonoBehaviour, MMEventListener<HealthEvent>
     {
         // con i passi la vita sono i passi: la barra scende in modo continuo mentre si cammina
         var steps = StepTracker.Instance;
-        if (steps == null) return;
-        if (_healthBar != null) _healthBar.value = steps.NormalizedSteps;
-        if (_healthText != null) _healthText.SetText("{0}", steps.Hearts);
+        if (steps != null && _healthBar != null)
+            _healthBar.value = steps.NormalizedSteps;
     }
 
     public void OnMMEvent(HealthEvent eventType)

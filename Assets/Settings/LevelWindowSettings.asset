@@ -15,19 +15,21 @@ MonoBehaviour:
   gameSettings: {fileID: 11400000, guid: 5d4e068ab5055456ab4a11540700be2d, type: 2}
   levels:
   - {fileID: 102900000, guid: c36599d6a4d78455782730b40d9c22da, type: 3}
-  - {fileID: 102900000, guid: 1d75204c92ff9412bacf84ec5fab1a83, type: 3}
-  - {fileID: 102900000, guid: 35aa989921da041f0a763691d1d3c2e2, type: 3}
-  - {fileID: 102900000, guid: 1670f6779240c40bdad83fc6b4e4bda8, type: 3}
+  - {fileID: 102900000, guid: c93319bfb902844e1b39c70f9be61153, type: 3}
+  - {fileID: 102900000, guid: 76175408bd0074e1ca409bd8d875546a, type: 3}
+  - {fileID: 102900000, guid: 8de8a535bb2f44045bdc16882f6be027, type: 3}
   startingInventory: []
-  levelSwitches: []
+  levelSwitches:
+  - <ID>k__BackingField: Good
+    <Type>k__BackingField: 0
   gameSwitches: []
-  levelDescription: Level 1
+  levelDescription: Under the northern lights, glowing windows guide you to the lighthouse.
   endCondition:
-    rid: 132736402331795665
+    rid: 132736418765865913
   references:
     version: 2
     RefIds:
-    - rid: 132736402331795665
+    - rid: 132736418765865913
       type: {class: Condition, ns: , asm: Assembly-CSharp}
       data:
         type: 2
@@ -37,6 +39,6 @@ MonoBehaviour:
         switchState: 0
         counterOperator: 0
         counterArgument: 5
-        itemData: {fileID: 11400000, guid: 559cb52059b604ddeb4fb53c8b167b6d, type: 2}
+        itemData: {fileID: 11400000, guid: 78bb8101331c3416d894952a2fef7dbc, type: 2}
         amount: 1000
         gameObjectToCheck: {fileID: 0}

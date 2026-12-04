@@ -12,9 +12,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 7c23442f2386b4b35a8607a8e9fe6710, type: 3}
   m_Name: Jumping Shoes
   m_EditorClassIdentifier: Assembly-CSharp::JumpAbility
-  <Name>k__BackingField: Scarpe Da Salto
-  <Description>k__BackingField: Queste scarpe ti permettono di saltare un sacco in
-    alto
+  <Name>k__BackingField: Jumping Shoes
+  <Description>k__BackingField: These shoes let you jump really high.
   <Icon>k__BackingField: {fileID: 21300000, guid: 749721367810d451da1c8da2e8383640, type: 3}
   <Persistent>k__BackingField: 1
   <Stackable>k__BackingField: 0

@@ -14,6 +14,9 @@ public class Interactable : MonoBehaviour
 
     public bool CanInteract => _interactables.LastOrDefault() == this;
 
+    // vero se il personaggio e' vicino a qualcosa con cui interagire (es. il tasto E sopra un NPC)
+    public static bool AnyAvailable => _interactables.Count > 0;
+
     static List<Interactable> _interactables = new List<Interactable>();
     static UnityEvent InteractablesChanged = new UnityEvent();
 

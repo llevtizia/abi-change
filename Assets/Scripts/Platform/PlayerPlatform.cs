@@ -19,7 +19,16 @@ public class PlayerPlatform : PlayerController
 
     void Update()
     {
-        character.Movement = HasSteps ? InputManager.Movement : Vector2.zero;
+        character.Movement = HasSteps ? RelativeToCamera(InputManager.Movement) : Vector2.zero;
+    }
+
+    // "avanti" (W / levetta su) va verso l'alto dello schermo anche quando la camera e' girata (Q / E)
+    static Vector2 RelativeToCamera(Vector2 input)
+    {
+        var cam = Camera.main;
+        if (cam == null || input.sqrMagnitude < 1e-6f) return input;
+        var dir = Quaternion.Euler(0f, cam.transform.eulerAngles.y, 0f) * new Vector3(input.x, 0f, input.y);
+        return new Vector2(dir.x, dir.z);
     }
 
     // finiti i passi il personaggio si ferma (non muore)

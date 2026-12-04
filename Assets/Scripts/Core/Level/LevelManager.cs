@@ -80,6 +80,7 @@ public class LevelManager : MMPersistentSingleton<LevelManager>, MMEventListener
         Destroy(gameObject);
         // switches.Clear();
         _switchReferences.Clear();
+        InventoryManager.ClearCarriedItems();
         SceneManager.LoadScene("Menu");
         PauseUtility.UnpauseAll();
     }
